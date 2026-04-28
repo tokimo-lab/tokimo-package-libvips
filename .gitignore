@@ -1,0 +1,7 @@
+install/
+install-*.tar.zst
+vips-*/
+vips.tar.xz
+vips.zip
+*.swp
+.DS_Store

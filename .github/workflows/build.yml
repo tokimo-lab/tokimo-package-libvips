@@ -1,0 +1,76 @@
+name: build
+
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  linux:
+    runs-on: ubuntu-latest
+    container:
+      image: quay.io/pypa/manylinux_2_28_x86_64
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build libvips (linux)
+        run: bash scripts/build-linux.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: install-linux
+          path: install-linux.tar.zst
+          if-no-files-found: error
+
+  macos:
+    runs-on: macos-14
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install build deps (brew)
+        run: |
+          brew update
+          brew install zstd meson ninja pkg-config \
+            glib expat libjpeg-turbo libpng webp libtiff \
+            libheif librsvg fftw cgif little-cms2 highway
+      - name: Build libvips (macOS arm64)
+        run: bash scripts/build-macos.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: install-macos-arm64
+          path: install-macos-arm64.tar.zst
+          if-no-files-found: error
+
+  windows:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install repackage tools
+        run: sudo apt-get update && sudo apt-get install -y zstd unzip curl
+      - name: Repackage libvips (windows x64)
+        run: bash scripts/build-windows.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: install-windows
+          path: install-windows.tar.zst
+          if-no-files-found: error
+
+  release:
+    needs: [linux, macos, windows]
+    runs-on: ubuntu-latest
+    if: startsWith(github.ref, 'refs/tags/')
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+      - name: Collect artifacts
+        run: |
+          mkdir -p out
+          find dist -name '*.tar.zst' -exec mv {} out/ \;
+          ls -la out/
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: out/*.tar.zst
+          fail_on_unmatched_files: true
+          generate_release_notes: true
