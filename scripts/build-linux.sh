@@ -112,6 +112,6 @@ EOF
 ls -la "$PREFIX"
 ls "$PREFIX/lib" | head -30
 
-tar --zstd -cf install-linux.tar.zst -C "$PREFIX" .
+tar -cf - -C "$PREFIX" . | zstd -19 -T0 -o install-linux.tar.zst
 ls -la install-linux.tar.zst
 echo "::endgroup::"
