@@ -10,18 +10,23 @@ WORK=$(pwd)
 PREFIX="$WORK/install"
 
 echo "::group::install build deps"
+# Mandatory deps (build will fail without these)
 dnf install -y --allowerasing \
   zstd tar xz curl which file patchelf \
   meson ninja-build pkgconf-pkg-config \
   glib2-devel expat-devel \
   libjpeg-turbo-devel libpng-devel libwebp-devel libtiff-devel \
-  libheif-devel fftw-devel lcms2-devel \
-  orc-devel
-# librsvg / cgif / highway not always available in manylinux_2_28; vips
-# detects them at meson-configure time and silently disables them when
-# missing, which is fine — JPEG/PNG/WebP/TIFF/HEIF/LCMS cover our needs.
-dnf install -y librsvg2-devel || echo "librsvg2 not available, skipping SVG support"
-dnf install -y libexif-devel  || true
+  fftw-devel lcms2-devel orc-devel
+# Optional image-format deps — install one-by-one so missing packages
+# don't kill the whole `dnf install` invocation. libvips auto-detects
+# at meson-configure time.
+for pkg in libheif-devel librsvg2-devel libexif-devel cgif-devel \
+           giflib-devel libimagequant-devel poppler-glib-devel \
+           libspng-devel libarchive-devel matio-devel openslide-devel; do
+  dnf install -y "$pkg" >/dev/null 2>&1 \
+    && echo "  + $pkg" \
+    || echo "  - $pkg (not available, skipping)"
+done
 echo "::endgroup::"
 
 echo "::group::download libvips ${VERSION}"
