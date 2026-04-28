@@ -34,9 +34,7 @@ meson setup build \
   -Dintrospection=disabled \
   -Dexamples=false \
   -Ddeprecated=false \
-  -Dmodules=disabled \
-  -Ddoxygen=false \
-  -Dgtk_doc=false
+  -Dmodules=disabled
 ninja -C build -j"$(sysctl -n hw.ncpu)"
 ninja -C build install
 cd "$WORK"
