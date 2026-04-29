@@ -64,6 +64,13 @@ collect_deps() {
       /lib/libdl.so.*|/lib64/libdl.so.*|/lib/libpthread.so.*|/lib64/libpthread.so.*) continue ;;
       /lib/librt.so.*|/lib64/librt.so.*|/lib/libresolv.so.*|/lib64/libresolv.so.*) continue ;;
     esac
+    # Never bundle the C++/GCC runtime: they are glibc-tier baseline libs
+    # that must come from the user's system. Bundling an older libstdc++
+    # (e.g. from manylinux_2_28) breaks downstream consumers built against
+    # newer GLIBCXX/CXXABI symbols.
+    case "$(basename "$so")" in
+      libstdc++.so.*|libgcc_s.so.*) continue ;;
+    esac
     name=$(basename "$so")
     if [ ! -f "$PREFIX/lib/$name" ]; then
       cp -L "$so" "$PREFIX/lib/$name"
