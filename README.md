@@ -1,3 +1,17 @@
+> # ⚠️ DEPRECATED — superseded by [`tokimo-lab/tokimo-lib`](https://github.com/tokimo-lab/tokimo-lib)
+>
+> This repository is no longer maintained. As of `tokimo-lib` **v1.0.2**,
+> libvips is built together with FFmpeg in a single bundle so that both link
+> against **one** copy of glib (mixing this repo's libvips bundle with the old
+> `tokimo-package-ffmpeg` bundle could cause `glib`/`gobject` mismatches and
+> SIGSEGV when both were loaded into the same Rust process).
+>
+> - **Consumers**: switch your `deps.toml` to `[deps.tokimo-lib]` (see
+>   [tokimo-lib README](https://github.com/tokimo-lab/tokimo-lib#readme)).
+> - **Existing releases** below are kept (now flagged *pre-release*) so older
+>   commits / branches that still reference them keep resolving.
+> - **No new releases will be published from this repo.**
+
 # tokimo-package-libvips
 
 Prebuilt, self-contained [libvips](https://github.com/libvips/libvips) artifacts
